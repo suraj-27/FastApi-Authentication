@@ -22,7 +22,7 @@ async def get_post(post_id: int, db: Annotated[AsyncSession, Depends(get_db)]):
 
 @router.get("", response_model=list[PostResponse])
 async def get_posts(db: Annotated[AsyncSession, Depends(get_db)]):
-    result = await db.execute(select(models.Post).options(selectinload(models.Post.author)))
+    result = await db.execute(select(models.Post).options(selectinload(models.Post.author)).order_by(models.Post.date_posted.desc()))
     posts = result.scalars().all()
     for post in posts:
         print(post.id, post.user_id, post.author)
@@ -45,7 +45,7 @@ async def create_post(post:PostCreate, db: Annotated[AsyncSession, Depends(get_d
     
     db.add(new_post)
     await db.commit()
-    await db.refresh(new_post)
+    await db.refresh(new_post, attribute_names=["author"])
     return new_post
 
 @router.put("/{post_id}", response_model=PostResponse)
