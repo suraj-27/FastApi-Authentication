@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 import models
 from database import engine, Base, get_db
-from schemas import PostCreate, PostResponse, UserCreate, UserResponse, PostUpdate, UserUpdate
+from schemas import PostCreate, PostResponse, UserCreate, PostUpdate, UserUpdate
 from routers import posts, users
 
 @asynccontextmanager
@@ -76,7 +76,23 @@ async def post_page(request: Request, post_id: int, db : Annotated[AsyncSession,
             {"post": post, "title": title},
         )
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Post not found")
-            
+    
+@app.get("/login", include_in_schema=False)
+async def login_page(request:Request):
+    return templates.TemplateResponse(
+        request,
+        "login.html",
+        {"title" : "Login"}
+    )  
+        
+@app.get("/register", include_in_schema=False)
+async def register_page(request:Request):
+    return templates.TemplateResponse(
+        request,
+        "register.html",
+        {"title" : "Register"}
+    )        
+        
 @app.exception_handler(StarletteHTTPException)
 async def general_http_exception_handler(
     request: Request,
